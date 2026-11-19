@@ -31,34 +31,41 @@ async function getWorker(language) {
       errorHandler: reject,
     }).then(resolve, reject);
   });
+  // Without a DPI, Tesseract guesses one from the image and often gets it wrong on screenshots.
+  await worker.setParameters({ user_defined_dpi: '300' });
   workerLanguage = language;
   return worker;
 }
 
+// Never throws: a worker that already crashed can fail to terminate, and that
+// must not hide the real error message from the user.
 async function resetWorker() {
-  if (worker) {
-    await worker.terminate();
-  }
+  const oldWorker = worker;
   worker = null;
   workerLanguage = null;
+  try {
+    await oldWorker?.terminate();
+  } catch (error) {
+    console.warn('Could not stop the old OCR worker.', error);
+  }
 }
 
 async function readImage(file) {
   if (busy) {
-    return;
+    return; // One image at a time; the select is disabled meanwhile too.
   }
 
   busy = true;
   currentImage = file;
   output.value = '';
   showPreview(file);
-  setBusyUi(true);
+  setBusyState(true);
   setStatus('Starting…');
 
   try {
-    let ocr;
+    let engine;
     try {
-      ocr = await getWorker(languageSelect.value);
+      engine = await getWorker(languageSelect.value);
     } catch (error) {
       console.error(error);
       await resetWorker();
@@ -67,7 +74,12 @@ async function readImage(file) {
     }
 
     try {
-      const { data } = await ocr.recognize(file);
+      // Fall back to the original file if the cleanup fails, e.g. an image too big for a canvas.
+      const image = await prepareImage(file).catch((error) => {
+        console.warn('Image cleanup failed, reading the original instead.', error);
+        return file;
+      });
+      const { data } = await engine.recognize(image);
       const text = data.text.trim();
       output.value = text;
       setStatus(text ? 'Done. Review the text, then copy it.' : 'No text found in this image.');
@@ -78,7 +90,59 @@ async function readImage(file) {
     }
   } finally {
     busy = false;
-    setBusyUi(false);
+    setBusyState(false);
+  }
+}
+
+// ---------- Image cleanup ----------
+
+// Tesseract reads best when letters are at least ~20 px tall, the text is dark on a
+// light background, and nothing touches the image edge. Screenshots often break all
+// three, so every image is fixed up before reading.
+const MAX_CANVAS_PIXELS = 16_000_000; // Stays under the iOS Safari canvas limit.
+const BORDER_SIZE = 10;
+
+async function prepareImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = bitmap.width * bitmap.height * 4 <= MAX_CANVAS_PIXELS ? 2 : 1;
+  const width = bitmap.width * scale;
+  const height = bitmap.height * scale;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width + BORDER_SIZE * 2;
+  canvas.height = height + BORDER_SIZE * 2;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+
+  // White first: it becomes the border, and transparent parts of a PNG read as background.
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(bitmap, BORDER_SIZE, BORDER_SIZE, width, height);
+  bitmap.close();
+
+  const pixels = context.getImageData(BORDER_SIZE, BORDER_SIZE, width, height);
+  makeDarkTextOnLight(pixels.data);
+  context.putImageData(pixels, BORDER_SIZE, BORDER_SIZE);
+  return canvas;
+}
+
+// Turns the pixels gray and flips them when the image is mostly dark (dark mode, terminals).
+// shortcut: decides on the whole-image average, so a mixed light/dark screenshot can flip
+// the wrong part; decide per region if that shows up in real use.
+function makeDarkTextOnLight(data) {
+  let totalBrightness = 0;
+  for (let index = 0; index < data.length; index += 4) {
+    const gray = 0.299 * data[index] + 0.587 * data[index + 1] + 0.114 * data[index + 2];
+    data[index] = gray;
+    totalBrightness += gray;
+  }
+
+  const isDark = totalBrightness / (data.length / 4) < 128;
+  for (let index = 0; index < data.length; index += 4) {
+    const gray = isDark ? 255 - data[index] : data[index];
+    data[index] = gray;
+    data[index + 1] = gray;
+    data[index + 2] = gray;
   }
 }
 
@@ -103,7 +167,7 @@ function showPreview(file) {
   previewFrame.hidden = false;
 }
 
-function setBusyUi(isBusy) {
+function setBusyState(isBusy) {
   dropZone.classList.toggle('is-scanning', isBusy);
   languageSelect.disabled = isBusy;
   copyButton.disabled = isBusy || output.value.length === 0;
