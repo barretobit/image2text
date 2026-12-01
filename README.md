@@ -75,7 +75,9 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 image2text/
 ├── index.html  # the page; loads Tesseract.js from jsDelivr and the GoatCounter script
 ├── style.css   # the retro green terminal theme
-└── app.js      # paste, drop and file input, OCR, and copy to clipboard
+├── app.js      # paste, drop and file input, OCR, and copy to clipboard
+├── llms.txt    # plain summary of the tool for AI assistants and crawlers
+└── sitemap.xml # page list for search engines
 ```
 
 ## 📝 Good to know
