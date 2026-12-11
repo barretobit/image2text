@@ -1,11 +1,12 @@
 :root {
   color-scheme: dark;
 
-  --background: #050a06;
-  --surface: #0a110a;
-  --ink: #5cff66;
-  --muted: #3fa84b;
-  --line: #1f4a22;
+  /* Mostly neutral: green is kept for the title, step numbers, buttons and focus. */
+  --background: #0b0c0b;
+  --surface: #111311;
+  --ink: #d3dcd3;
+  --muted: #8b948b;
+  --line: #2a302a;
   --accent: #33ff33;
   --accent-ink: #050a06;
   --error: #ff6666;
@@ -46,7 +47,7 @@ body {
   font-size: 1.5rem;
   line-height: 1.4;
   letter-spacing: 0.01em;
-  text-shadow: 0 0 10px rgba(92, 255, 102, 0.24);
+  text-shadow: 0 0 8px rgba(211, 220, 211, 0.14);
 }
 
 .topbar,
@@ -69,14 +70,15 @@ h1 {
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: 0.08em;
-  text-shadow: 0 0 12px rgba(92, 255, 102, 0.28);
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(51, 255, 51, 0.4);
 }
 
 .intro {
   margin: 0;
   color: var(--muted);
   font-size: 1.5rem;
-  text-shadow: 0 0 6px rgba(63, 168, 75, 0.18);
+  text-shadow: none;
 }
 
 /* Three panes side by side: image, text, translation. The panes share their rows
@@ -141,9 +143,10 @@ h2 {
   place-items: center;
   width: 1.5rem;
   height: 1.5rem;
-  border: 2px solid var(--muted);
+  border: 2px solid var(--accent);
   border-radius: 6px;
-  color: var(--muted);
+  color: var(--accent);
+  text-shadow: 0 0 6px rgba(51, 255, 51, 0.35);
   font-size: 1.125rem;
   letter-spacing: 0;
 }
@@ -274,13 +277,13 @@ textarea {
   padding: 0.75rem 1rem;
   border: 0;
   border-radius: 0;
-  background: repeating-linear-gradient(0deg, rgba(51, 255, 51, 0.006) 0, rgba(51, 255, 51, 0.006) 1px, transparent 1px, transparent 2px), var(--surface);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 2px), var(--surface);
   color: var(--ink);
   font-family: var(--font-text);
   font-size: 1rem;
   line-height: 1.6;
   resize: none;
-  text-shadow: 0 0 4px rgba(51, 255, 51, 0.14);
+  text-shadow: 0 0 4px rgba(211, 220, 211, 0.12);
 }
 
 textarea::placeholder {
@@ -313,14 +316,14 @@ select {
   font-size: 1.25rem;
   line-height: 1.2;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%235cff66'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(51, 255, 51, 0.02), transparent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2333ff33'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
   background-repeat: no-repeat;
   background-position:
     right 0.625rem center,
     0 0;
   background-size: 0.625rem, auto;
   background-color: var(--background);
-  text-shadow: 0 0 6px rgba(51, 255, 51, 0.18);
+  text-shadow: none;
   cursor: pointer;
 }
 
