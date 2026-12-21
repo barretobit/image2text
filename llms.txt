@@ -24,7 +24,7 @@ Limits:
 
 - Works best on clean, printed or on-screen text. Handwriting, very small text, low contrast and complex tables may need manual correction
 - Takes images only, not PDF files
-- The first run downloads the OCR engine and language data (a few MB). The browser caches them, so later runs start faster
+- The first run downloads the OCR engine and language data (a few MB) from the same site as the page. The browser caches them, so later runs start faster
 - The first use of a language pair downloads a model of about 110 to 130 MB in the background (two models for pairs that go through English). The browser caches them too
 
 ## Links

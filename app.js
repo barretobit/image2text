@@ -46,6 +46,15 @@ const LANGUAGE_LETTERS = { deu: /[äöüß]/g, fra: /[êâçœîûë]/g, ita: /[
 // Wait after the last keystroke before translating edited text again.
 const EDIT_DELAY_MS = 800;
 
+// The OCR engine and its language data are served with the page (see vendor/README.md),
+// so reading an image depends on no other site.
+const VENDOR = new URL('vendor/', document.baseURI).href;
+const OCR_PATHS = {
+  workerPath: `${VENDOR}tesseract/worker.min.js`,
+  corePath: `${VENDOR}tesseract-core/`,
+  langPath: `${VENDOR}tessdata`,
+};
+
 let worker = null; // Promise of a ready Tesseract worker
 let workerLanguage = null;
 let currentImage = null;
@@ -88,6 +97,7 @@ function getWorker(language) {
       // errorHandler makes sure a failed download rejects instead of hanging.
       engine = await new Promise((resolve, reject) => {
         Tesseract.createWorker(language, 1, {
+          ...OCR_PATHS,
           logger: showProgress,
           errorHandler: reject,
         }).then(resolve, reject);

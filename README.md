@@ -52,7 +52,7 @@ Open it, paste a screenshot, copy the text. That's the whole workflow.
 - ✅ **Only an anonymous visit count.** [GoatCounter](https://www.goatcounter.com) counts page views so I know how many people use the app. It sets no cookies, stores no personal data and never sees your image or your text
 - ✅ GitHub Pages only serves the static files. It never sees your images or your text
 
-The only network traffic is loading the page itself, the VT323 font from Google Fonts, the OCR engine plus language data from jsDelivr, and one page-view ping to GoatCounter. When translation is on, the translation engine also comes from jsDelivr and the translation models from Hugging Face, once per language pair. None of those requests contain your image or your text.
+The only network traffic is loading the page itself (which includes the OCR engine and its language data), the VT323 font from Google Fonts, and one page-view ping to GoatCounter. When translation is on, the translation engine also comes from jsDelivr and the translation models from Hugging Face, once per language pair. None of those requests contain your image or your text.
 
 Close the tab and every trace of what you read is gone. **What's yours stays yours.** 🔐
 
@@ -66,7 +66,7 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 | ------------- | ---------------------------------------------------------------------------------- |
 | 🏠 Hosting    | GitHub Pages (static, free, HTTPS)                                                 |
 | 🎨 Frontend   | HTML5 · CSS3 · Vanilla JavaScript                                                  |
-| 🔎 OCR Engine | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, loaded from jsDelivr |
+| 🔎 OCR Engine | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, served with the page from `vendor/` |
 | 🔁 Translation | [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 from jsDelivr, running [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models from Hugging Face |
 | 🔤 Font       | VT323 from Google Fonts                                                            |
 | 📊 Analytics  | [GoatCounter](https://www.goatcounter.com) (cookieless page-view count)            |
@@ -77,17 +77,18 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 
 ```
 image2text/
-├── index.html          # the page; loads Tesseract.js from jsDelivr and the GoatCounter script
+├── index.html          # the page; loads Tesseract.js from vendor/ and the GoatCounter script
 ├── style.css           # the retro green terminal theme
 ├── app.js              # paste, drop and file input, OCR, translation controls, and copy to clipboard
 ├── translate-worker.js # loads Transformers.js and runs the translation models in a Web Worker
 ├── llms.txt            # plain summary of the tool for AI assistants and crawlers
-└── sitemap.xml         # page list for search engines
+├── sitemap.xml         # page list for search engines
+└── vendor/             # Tesseract.js, its core and the OCR language data (see vendor/README.md)
 ```
 
 ## 📝 Good to know
 
-- The first read downloads the OCR engine and the language data, a few MB in total. Your browser caches them, so the next reads start much faster
+- The first read downloads the OCR engine and the language data, a few MB in total, from the same site as the page. Your browser caches them, so the next reads start much faster
 - Clean screenshots give the best results. Tiny text, low contrast or complex tables may need a few manual corrections
 - The OCR engine and the translation model for your language pair load in the background as soon as the page opens, so a pasted screenshot is read and translated straight away
 - The first time, a language pair downloads a model of about 110 to 130 MB. Pairs without their own model (German or French into Italian, Italian into German) go through English, so they download two models and lose a little quality. Your browser keeps the models, so later visits only need a few seconds to load them
@@ -96,7 +97,7 @@ image2text/
 
 ## 🙏 Credits
 
-OCR by [Tesseract.js](https://github.com/naptha/tesseract.js), licensed under Apache-2.0.
+OCR by [Tesseract.js](https://github.com/naptha/tesseract.js), licensed under Apache-2.0, with language data from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), licensed under Apache-2.0.
 Translation by [Transformers.js](https://github.com/huggingface/transformers.js), licensed under Apache-2.0, with [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the University of Helsinki, licensed under CC-BY-4.0.
 
 ---
