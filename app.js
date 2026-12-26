@@ -9,6 +9,7 @@ const autoLanguageOption = document.getElementById('auto-language');
 const statusText = document.getElementById('status');
 const output = document.getElementById('output');
 const copyButton = document.getElementById('copy-button');
+const clearButton = document.getElementById('clear-button');
 const targetLanguageSelect = document.getElementById('target-language');
 const autoTargetOption = document.getElementById('auto-target');
 const translateStatus = document.getElementById('translate-status');
@@ -22,7 +23,7 @@ const TRANSLATION_LANGUAGES = { eng: 'en', deu: 'de', fra: 'fr', ita: 'it' };
 const AUTO_TARGET = { en: 'de', de: 'en', fr: 'en', it: 'en' };
 
 // The language choices, and the last language Auto found, are remembered in this
-// browser. Nothing else is stored.
+// browser. No image, recording or text is ever stored.
 const SETTINGS = {
   language: 'image2text.language',
   translateTo: 'image2text.target',
@@ -51,6 +52,7 @@ const EDIT_DELAY_MS = 800;
 const VENDOR = new URL('vendor/', document.baseURI).href;
 const OCR_PATHS = {
   workerPath: `${VENDOR}tesseract/worker.min.js`,
+  workerBlobURL: false, // Started from its own address, so the service worker can serve it offline.
   corePath: `${VENDOR}tesseract-core/`,
   langPath: `${VENDOR}tessdata`,
 };
@@ -142,6 +144,7 @@ async function readImage(file) {
     return; // One image at a time; the select is disabled meanwhile too.
   }
 
+  cancelDictation();
   busy = true;
   currentImage = file;
   output.value = '';
@@ -406,14 +409,18 @@ function onTranslatorMessage({ data }) {
     setTranslateStatus('Done.');
   } else if (data.type === 'error') {
     translationPending = false;
-    setTranslateStatus(
-      data.phase === 'translating'
-        ? 'Could not translate this text.'
-        : 'Could not load the model. Check your connection.',
-      true,
-    );
+    setTranslateStatus(translationProblem(data.phase), true);
   }
   updateTranslateControls();
+}
+
+function translationProblem(phase) {
+  if (phase === 'translating') {
+    return 'Could not translate this text.';
+  }
+  return navigator.onLine
+    ? 'Could not load the model. Check your connection.'
+    : 'You are offline, and these languages are not saved on this device.';
 }
 
 // Fires when the worker itself fails, for example when the library cannot be
@@ -509,13 +516,25 @@ function showPreview(file) {
 function setBusyState(isBusy) {
   dropZone.classList.toggle('is-scanning', isBusy);
   languageSelect.disabled = isBusy;
-  copyButton.disabled = isBusy || output.value.length === 0;
+  dictateButton.disabled = isBusy;
+  updateTextControls();
   updateTranslateControls();
+}
+
+function updateTextControls() {
+  const isEmpty = busy || output.value.length === 0;
+  copyButton.disabled = isEmpty;
+  clearButton.disabled = isEmpty;
 }
 
 function setStatus(message, isError = false) {
   statusText.textContent = message;
   statusText.classList.toggle('is-error', isError);
+}
+
+// Opened from the Home Screen, not in a browser tab.
+function isInstalledApp() {
+  return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 }
 
 function isImage(file) {
@@ -601,12 +620,23 @@ languageSelect.addEventListener('change', () => {
 // ---------- Output ----------
 
 output.addEventListener('input', () => {
-  copyButton.disabled = busy || output.value.length === 0;
+  updateTextControls();
   clearTimeout(editTimer);
   editTimer = setTimeout(translateNow, EDIT_DELAY_MS);
 });
 
 copyButton.addEventListener('click', () => copyText(output, setStatus));
+
+// Clears the image too, or choosing another language would read it again.
+clearButton.addEventListener('click', () => {
+  currentImage = null;
+  previewFrame.hidden = true;
+  dropZone.classList.remove('has-image');
+  output.value = '';
+  setStatus('');
+  updateTextControls();
+  translateNow();
+});
 
 // ---------- Translation output ----------
 

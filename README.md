@@ -7,6 +7,7 @@
 [![HTML5](https://img.shields.io/badge/HTML-5-orange.svg)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020+-yellow.svg)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Tesseract.js](https://img.shields.io/badge/Tesseract.js-7.0.0-blue.svg)](https://github.com/naptha/tesseract.js)
+[![PWA](https://img.shields.io/badge/PWA-installable-brightgreen.svg)](#-install-it-and-use-it-offline)
 
 I kept running into the same small problem: text stuck inside a screenshot. An error dialog, a slide, a table someone sent as a picture. Retyping it is slow, and uploading it to some online OCR site means handing your image to a stranger. Most of the websites that have this feature require account/login and most likely they have limited usage.
 Image2Text fixes that with one static page. It runs [Tesseract.js](https://github.com/naptha/tesseract.js) locally, so there is no backend, no account, no API key and nothing to pay.
@@ -22,13 +23,15 @@ Image2Text fixes that with one static page. It runs [Tesseract.js](https://githu
 - **Live progress.** A scan line runs over the preview while the text is being read, with a percentage next to it 📈
 - **Edit before you copy.** The result lands in a normal text box, so you can fix a typo first, then copy everything with one click 📋
 - **Translated as soon as it is read.** The text is translated into English, German, French or Italian on its own, with no button to press, and the translation appears sentence by sentence. The model runs on your own machine, like the OCR, so your text is never sent to a translation service 🔁
-- **Private by design.** Your image never leaves your machine 🔒
+- **Dictate instead of typing.** Press **Dictate**, speak English, German, French or Italian, and press **Stop**. Your words land in the text box and are translated, so you can speak English and copy German. The speech model runs on your own device 🎙️
+- **Install it, use it offline.** Add it to the Home Screen of an Android phone, an iPhone or an iPad. Once its parts are saved, it needs no connection at all 📱
+- **Private by design.** Your image and your voice never leave your machine 🔒
 
 ## 🚀 Getting Started
 
 ### Just use it
 
-The app is hosted on GitHub Pages. There is nothing to install:
+The app is hosted on GitHub Pages. You don't have to install anything:
 
 ```
 https://barretobit.github.io/image2text/
@@ -42,17 +45,34 @@ Open it, paste a screenshot, copy the text. That's the whole workflow.
 2. The language is detected for you (the menu shows it, for example **Auto: German**). If it gets it wrong on a very short text, pick the language yourself and the image is read again
 3. Check the extracted text, fix anything the OCR got wrong, and click **Copy**
 4. The translation appears next to it by itself. With **Auto**, English text is translated into German, and German, French or Italian text into English. You can pick another language in the **Translation** pane, or **Off**. Edit the text and the translation follows. Click **Copy** to take it
+5. To dictate, click **Dictate**, allow the microphone, speak, and click **Stop**. A recording can be up to 5 minutes long. New dictation is added after the text that is already there. **Clear** empties the box
+
+### 📱 Install it and use it offline
+
+- **Android:** open the app in Chrome and tap **Install app**
+- **iPhone and iPad:** open the app in Safari, tap **Share**, then **Add to Home Screen**. Then open it once from the Home Screen while you are online: iOS keeps the files of an installed app apart from Safari, so they are downloaded once more
+
+The **Offline** button shows what is saved on your device:
+
+| Part                                    | Download                                | Saved                                                                  |
+| --------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| App and text recognition, all languages | about 12 MB                             | by itself, on the first visit                                          |
+| Dictation, all languages                | 80 MB                                   | by itself in the installed app, otherwise with the first dictation     |
+| Translation                             | 110 to 140 MB per direction             | by itself for the languages you use, or with **Save** for the others   |
+
+A saved part is never downloaded again. On later visits the app only asks the server whether its own small files have changed.
 
 ## 🔒 PRIVACY: Nothing Is Recorded, Nothing Is Stored
 
 - ✅ The image is processed **in your browser**. It is never uploaded anywhere
 - ✅ **Translation runs in your browser too.** The text is translated on your machine by a downloaded model. It is never sent to a translation service
-- ✅ **Nothing you read is saved.** Not your image, not the extracted text, not the translation. No database, no history, no logs. The only things your browser keeps are the OCR language data, the translation models, your two language choices and the last language detected, so the next visit starts faster
+- ✅ **Dictation runs in your browser as well.** Your recording is turned into text on your device and then dropped. It does not use the speech service of Google or Apple
+- ✅ **Nothing you read or say is saved.** Not your image, not your recording, not the text, not the translation. No database, no history, no logs. The only things your browser keeps are the app itself, the OCR language data, the speech and translation models, your two language choices, the last language detected and whether you closed the install tip
 - ✅ **No accounts, no cookies, no ads, no tracking of you.** The app has no server of its own
-- ✅ **Only an anonymous visit count.** [GoatCounter](https://www.goatcounter.com) counts page views so I know how many people use the app. It sets no cookies, stores no personal data and never sees your image or your text
-- ✅ GitHub Pages only serves the static files. It never sees your images or your text
+- ✅ **Only an anonymous visit count.** [GoatCounter](https://www.goatcounter.com) counts page views so I know how many people use the app. It sets no cookies, stores no personal data and never sees your image, your voice or your text
+- ✅ GitHub Pages only serves the static files. It never sees your images, your voice or your text
 
-The only network traffic is loading the page itself (which includes the OCR engine and its language data), the VT323 font from Google Fonts, and one page-view ping to GoatCounter. When translation is on, the translation engine also comes from jsDelivr and the translation models from Hugging Face, once per language pair. None of those requests contain your image or your text.
+The only network traffic is loading the page itself (which includes the OCR engine, its language data and the speech model), and one page-view ping to GoatCounter. When translation is on, the translation models come from Hugging Face, once per language pair. None of those requests contain your image, your voice or your text.
 
 Close the tab and every trace of what you read is gone. **What's yours stays yours.** 🔐
 
@@ -67,8 +87,10 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 | 🏠 Hosting    | GitHub Pages (static, free, HTTPS)                                                 |
 | 🎨 Frontend   | HTML5 · CSS3 · Vanilla JavaScript                                                  |
 | 🔎 OCR Engine | [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0, served with the page from `vendor/` |
-| 🔁 Translation | [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2 from jsDelivr, running [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models from Hugging Face |
-| 🔤 Font       | VT323 from Google Fonts                                                            |
+| 🔁 Translation | [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, served from `vendor/`, running [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models from Hugging Face |
+| 🎙️ Dictation  | Transformers.js running [Whisper base](https://github.com/openai/whisper), served from `vendor/` |
+| 📱 Offline    | Web app manifest and a service worker                                              |
+| 🔤 Font       | VT323, served from `vendor/`                                                       |
 | 📊 Analytics  | [GoatCounter](https://www.goatcounter.com) (cookieless page-view count)            |
 
 ---
@@ -80,15 +102,42 @@ image2text/
 ├── index.html          # the page; loads Tesseract.js from vendor/ and the GoatCounter script
 ├── style.css           # the retro green terminal theme
 ├── app.js              # paste, drop and file input, OCR, translation controls, and copy to clipboard
-├── translate-worker.js # loads Transformers.js and runs the translation models in a Web Worker
+├── dictation.js        # records the microphone and adds the spoken text to the text box
+├── install.js          # registers the service worker, offers to install the app on phones
+├── offline.js          # the Offline window: what is saved on this device, and saving more
+├── models.js           # the list of models, and downloading each one only once
+├── translate-worker.js # runs the translation models in a Web Worker
+├── speech-worker.js    # runs the speech model in a Web Worker
+├── sw.js               # service worker: opens the app offline, keeps vendor/ on the device
+├── server.js           # local preview server, not used by GitHub Pages
+├── manifest.json       # name, icons and colors of the installed app
+├── icons/              # the app icon (icon.svg is the source of the PNG files)
 ├── llms.txt            # plain summary of the tool for AI assistants and crawlers
 ├── sitemap.xml         # page list for search engines
-└── vendor/             # Tesseract.js, its core and the OCR language data (see vendor/README.md)
+└── vendor/             # OCR engine, speech model, Transformers.js and the font (see vendor/README.md)
 ```
+
+### Running it locally
+
+With [Node.js](https://nodejs.org) installed, no packages needed:
+
+```
+node server.js
+```
+
+Then open `http://localhost:8770`. For another port: `node server.js 8771`.
+
+### Releasing
+
+1. Raise the number in `APP_CACHE` in `sw.js`, so every device fetches the whole new version, also for offline use
+2. If a package in `vendor/` changed, change its version in `PACKAGES` in `sw.js`. Devices keep the old files otherwise
+3. Push. People who are online get the new version on their next visit
 
 ## 📝 Good to know
 
-- The first read downloads the OCR engine and the language data, a few MB in total, from the same site as the page. Your browser caches them, so the next reads start much faster
+- The first visit downloads the OCR engine, the language data and the engine that runs the models, about 12 MB in total, from the same site as the page. Your browser keeps them
+- Dictation works best with clear speech and little noise. Check names and unusual words. How long the writing takes depends on the device. In Chrome, Edge and Firefox it is up to three times as fast from the second visit on, because the service worker then lets it use several processor cores
+- Browsers can delete saved files when a device runs out of space, and Safari also does it when a website was not used for 7 days of browsing. The installed app on the iPhone is safe from the 7-day rule
 - Clean screenshots give the best results. Tiny text, low contrast or complex tables may need a few manual corrections
 - The OCR engine and the translation model for your language pair load in the background as soon as the page opens, so a pasted screenshot is read and translated straight away
 - The first time, a language pair downloads a model of about 110 to 130 MB. Pairs without their own model (German or French into Italian, Italian into German) go through English, so they download two models and lose a little quality. Your browser keeps the models, so later visits only need a few seconds to load them
@@ -98,6 +147,7 @@ image2text/
 ## 🙏 Credits
 
 OCR by [Tesseract.js](https://github.com/naptha/tesseract.js), licensed under Apache-2.0, with language data from [tessdata_best](https://github.com/tesseract-ocr/tessdata_best), licensed under Apache-2.0.
+Dictation by [Whisper](https://github.com/openai/whisper) from OpenAI, licensed under MIT, in the [ONNX version](https://huggingface.co/onnx-community/whisper-base) by the ONNX community, licensed under Apache-2.0.
 Translation by [Transformers.js](https://github.com/huggingface/transformers.js), licensed under Apache-2.0, with [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the University of Helsinki, licensed under CC-BY-4.0.
 
 ---

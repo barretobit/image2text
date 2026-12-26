@@ -2,10 +2,10 @@
 // Transformers.js runs Opus-MT models locally. The first use of a language pair
 // downloads its model from Hugging Face, and the browser keeps it for next time.
 // The text itself is never sent anywhere.
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+import { env, pipeline } from './vendor/transformers/transformers.min.js';
+import { modelsFor, saveModel, useVendoredRuntime } from './models.js';
 
-// Pairs that have their own Opus-MT model. Every other pair goes through English.
-const DIRECT_PAIRS = new Set(['en-de', 'de-en', 'en-fr', 'fr-en', 'en-it', 'it-en', 'de-fr', 'fr-de', 'it-fr']);
+useVendoredRuntime(env);
 
 // Opus-MT reads at most 512 tokens at once, so longer text is cut well below that.
 const MAX_PIECE_LENGTH = 400;
@@ -21,11 +21,6 @@ const loadedModels = new Map(); // model id -> translation pipeline
 // stops between two sentences, and an older request that has not started is skipped.
 let latestRequest = 0;
 let queue = Promise.resolve();
-
-function modelsFor(from, to) {
-  const steps = DIRECT_PAIRS.has(`${from}-${to}`) ? [[from, to]] : [[from, 'en'], ['en', to]];
-  return steps.map(([source, target]) => `Xenova/opus-mt-${source}-${target}`);
-}
 
 async function loadModels(models) {
   if (models.some((model) => !loadedModels.has(model))) {
@@ -43,22 +38,14 @@ async function loadModels(models) {
   const translators = [];
   for (const [index, model] of models.entries()) {
     if (!loadedModels.has(model)) {
-      const translator = await pipeline('translation', model, {
-        device: 'wasm',
-        dtype: 'q8',
-        progress_callback: (info) => {
-          if (info.status === 'progress_total') {
-            postMessage({
-              type: 'download',
-              model: index + 1,
-              models: models.length,
-              loaded: info.loaded,
-              total: info.total,
-            });
-          }
-        },
-      });
-      loadedModels.set(model, translator);
+      try {
+        await saveModel(model, (progress) => {
+          postMessage({ type: 'download', model: index + 1, models: models.length, ...progress });
+        });
+      } catch (error) {
+        console.warn('Could not save the model, loading it without saving.', error);
+      }
+      loadedModels.set(model, await pipeline('translation', model, { device: 'wasm', dtype: 'q8' }));
     }
     translators.push(loadedModels.get(model));
   }

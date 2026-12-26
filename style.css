@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "VT323";
+  font-display: swap;
+  src: url("vendor/vt323/vt323.woff2") format("woff2");
+}
+
 :root {
   color-scheme: dark;
 
@@ -40,7 +46,8 @@ body {
   height: 100dvh;
   min-height: 34rem; /* Below this the page scrolls instead of squeezing the panes. */
   margin: 0;
-  padding: 1rem 1.5rem 1.5rem;
+  /* Installed on a phone, the page also runs under the status bar and the rounded corners. */
+  padding: max(1rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
   background: radial-gradient(ellipse at top, rgba(92, 255, 102, 0.03), transparent 60%), var(--background);
   color: var(--ink);
   font-family: var(--font-display);
@@ -79,6 +86,30 @@ h1 {
   color: var(--muted);
   font-size: 1.5rem;
   text-shadow: none;
+}
+
+.topbar-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.install-tip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.install-tip p {
+  flex: 1;
+  margin: 0;
 }
 
 /* Three panes side by side: image, text, translation. The panes share their rows
@@ -213,6 +244,21 @@ kbd {
   font-size: 1.5rem;
 }
 
+/* Phones have no paste shortcut and nothing to drop. */
+.for-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .for-mouse {
+    display: none;
+  }
+
+  .for-touch {
+    display: inline;
+  }
+}
+
 .has-image .hint {
   display: none;
 }
@@ -293,12 +339,18 @@ textarea::placeholder {
 
 .status,
 .note {
-  flex: 1;
+  flex: 1 1 9rem; /* In a narrow pane the buttons move below the status. */
   min-width: 0;
   margin: 0;
   color: var(--muted);
   font-size: 1.25rem;
   line-height: 1.2;
+}
+
+.pane-buttons {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
 }
 
 .status.is-error {
@@ -360,6 +412,14 @@ button.secondary:not(:disabled):hover,
   background: rgba(51, 255, 51, 0.08);
 }
 
+button.is-recording {
+  border-color: var(--error);
+  background: var(--error);
+  box-shadow:
+    3px 3px 0 0 var(--line),
+    0 0 12px rgba(255, 102, 102, 0.4);
+}
+
 button:disabled,
 select:disabled {
   opacity: 0.45;
@@ -394,10 +454,76 @@ textarea:focus-visible {
   outline-offset: -2px;
 }
 
+/* ---------- Offline window ---------- */
+
+.offline-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.offline-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.offline-dialog p {
+  margin: 0.75rem 0;
+  color: var(--muted);
+}
+
+.offline-dialog ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offline-dialog li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  border-top: 2px solid var(--line);
+}
+
+.offline-dialog li span:first-child {
+  flex: 1;
+}
+
+.offline-state {
+  color: var(--muted);
+}
+
+.offline-state.is-error {
+  color: var(--error);
+}
+
+.offline-dialog form {
+  text-align: right;
+}
+
 /* ---------- Smaller screens ---------- */
 
 /* Laptops and small windows: the image on the left, text and translation stacked on the right. */
 @media (max-width: 75rem) {
+  .topbar {
+    align-items: center;
+  }
+
+  .intro {
+    order: 1; /* The buttons stay beside the title. */
+    width: 100%;
+  }
+
+  .install-tip {
+    order: 2;
+  }
+
   .workspace {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
@@ -420,7 +546,7 @@ textarea:focus-visible {
     display: block;
     height: auto;
     min-height: 0;
-    padding: 1rem;
+    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   }
 
   .topbar {
@@ -439,6 +565,11 @@ textarea:focus-visible {
   .pane-image {
     grid-row: auto;
     height: 22rem;
+  }
+
+  /* Without an image, leave more of the screen to the text. */
+  .pane-image:not(:has(.has-image)) {
+    height: 17rem;
   }
 
   textarea {
