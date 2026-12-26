@@ -1,6 +1,6 @@
-# 🔎 IMAGE2TEXT
+# Image2Text
 
-**Screenshot in, text out**: paste an image, read the text, copy it. All of it happens inside your browser, with a green retro terminal look. 📟
+**Screenshot in, text out**: paste an image, read the text, copy it. All of it happens inside your browser, in a calm, dark interface.
 
 [![Open WebApp](https://img.shields.io/badge/Open_WebApp-Image2Text-brightgreen.svg)](https://barretobit.github.io/image2text/)
 
@@ -41,11 +41,11 @@ Open it, paste a screenshot, copy the text. That's the whole workflow.
 
 ### How to use it
 
-1. Take a screenshot and paste it with `Ctrl+V`, drop an image on the page, or click **Choose file**
-2. The language is detected for you (the menu shows it, for example **Auto: German**). If it gets it wrong on a very short text, pick the language yourself and the image is read again
+1. Take a screenshot and paste it with `Ctrl+V`, drop an image on the page, or click the image pane to choose a file. A new image replaces the one being read
+2. The language is detected for you (the menu shows it, for example **Auto: German**). If it gets it wrong on a very short text, pick the language yourself and the image is read again. Text you have edited or dictated is kept: add the image again to read it in the new language
 3. Check the extracted text, fix anything the OCR got wrong, and click **Copy**
 4. The translation appears next to it by itself. With **Auto**, English text is translated into German, and German, French or Italian text into English. You can pick another language in the **Translation** pane, or **Off**. Edit the text and the translation follows. Click **Copy** to take it
-5. To dictate, click **Dictate**, allow the microphone, speak, and click **Stop**. A recording can be up to 5 minutes long. New dictation is added after the text that is already there. **Clear** empties the box
+5. To dictate, click **Dictate**, allow the microphone, speak, and click **Stop**. A recording can be up to 5 minutes long. New dictation is added after the text that is already there. **Clear** empties the box, removes the image and stops a read in progress
 
 ### 📱 Install it and use it offline
 
@@ -90,7 +90,6 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 | 🔁 Translation | [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, served from `vendor/`, running [Opus-MT](https://github.com/Helsinki-NLP/Opus-MT) models from Hugging Face |
 | 🎙️ Dictation  | Transformers.js running [Whisper base](https://github.com/openai/whisper), served from `vendor/` |
 | 📱 Offline    | Web app manifest and a service worker                                              |
-| 🔤 Font       | VT323, served from `vendor/`                                                       |
 | 📊 Analytics  | [GoatCounter](https://www.goatcounter.com) (cookieless page-view count)            |
 
 ---
@@ -99,23 +98,37 @@ Image2Text is **100% free** and **will always stay free**. There is no paid plan
 
 ```
 image2text/
-├── index.html          # the page; loads Tesseract.js from vendor/ and the GoatCounter script
-├── style.css           # the retro green terminal theme
-├── app.js              # paste, drop and file input, OCR, translation controls, and copy to clipboard
-├── dictation.js        # records the microphone and adds the spoken text to the text box
-├── install.js          # registers the service worker, offers to install the app on phones
-├── offline.js          # the Offline window: what is saved on this device, and saving more
-├── models.js           # the list of models, and downloading each one only once
-├── translate-worker.js # runs the translation models in a Web Worker
-├── speech-worker.js    # runs the speech model in a Web Worker
-├── sw.js               # service worker: opens the app offline, keeps vendor/ on the device
-├── server.js           # local preview server, not used by GitHub Pages
-├── manifest.json       # name, icons and colors of the installed app
-├── icons/              # the app icon (icon.svg is the source of the PNG files)
-├── llms.txt            # plain summary of the tool for AI assistants and crawlers
-├── sitemap.xml         # page list for search engines
-└── vendor/             # OCR engine, speech model, Transformers.js and the font (see vendor/README.md)
+├── index.html              # the page
+├── style.css               # the dark look; colors and sizes are variables at the top
+├── js/
+│   ├── main.js             # start: holds the text pane and connects the parts below
+│   ├── languages.js        # the one list of languages, and detecting the language of a text
+│   ├── image-pane.js       # paste, drop, file picker and the preview
+│   ├── image-cleanup.js    # makes an image easier to read: size, gray, dark text on light
+│   ├── ocr.js              # reads an image with Tesseract.js
+│   ├── translation.js      # the translation pane
+│   ├── split-text.js       # cuts a text into pieces the translation models can read
+│   ├── dictation.js        # records the microphone and gets the words
+│   ├── models.js           # the list of models, and downloading each one only once
+│   ├── offline.js          # the Offline window, and registering the service worker
+│   ├── install.js          # offers to install the app on phones
+│   ├── page.js             # small helpers: status line, copy
+│   ├── device.js           # what kind of device this is
+│   ├── settings.js         # the choices the browser remembers
+│   └── workers/            # Web Workers that run the translation and speech models
+├── sw.js                   # service worker: opens the app offline, keeps vendor/ on the device
+├── manifest.json           # name, icons and colors of the installed app
+├── icons/                  # icon.svg is the source of the PNG files
+├── tests/                  # run with: node --test
+├── server.js               # local preview server, not used by GitHub Pages
+├── llms.txt                # plain summary of the tool for AI assistants and crawlers
+├── sitemap.xml             # page list for search engines
+└── vendor/                 # OCR engine, speech model and Transformers.js (see vendor/README.md)
 ```
+
+An image or a dictation becomes text in `main.js`, and every change of the text goes on to `translation.js`. The other parts do not know each other.
+
+`icon-192.png` and `icon-512.png` are `icon.svg` with its rounded corners. `icon-180.png` (iPhone, iPad) and `icon-maskable-512.png` (Android) are full squares, without the `rx` of the background, because those systems cut their own shape.
 
 ### Running it locally
 
@@ -127,11 +140,18 @@ node server.js
 
 Then open `http://localhost:8770`. For another port: `node server.js 8771`.
 
+The tests need no packages either:
+
+```
+node --test
+```
+
 ### Releasing
 
-1. Raise the number in `APP_CACHE` in `sw.js`, so every device fetches the whole new version, also for offline use
-2. If a package in `vendor/` changed, change its version in `PACKAGES` in `sw.js`. Devices keep the old files otherwise
-3. Push. People who are online get the new version on their next visit
+1. Run `node --test`. It also checks that `sw.js` lists every file: one that is missing there breaks the app offline
+2. Raise the number in `APP_CACHE` in `sw.js`, so every device fetches the whole new version, also for offline use
+3. If a package in `vendor/` changed, change its version in `PACKAGES` in `sw.js`. Devices keep the old files otherwise
+4. Push. People who are online get the new version on their next visit
 
 ## 📝 Good to know
 

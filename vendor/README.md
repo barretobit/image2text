@@ -10,7 +10,6 @@ The packages the app is built on, served with the page, so reading an image and 
 | `transformers/`   | `@huggingface/transformers@4.3.2`            | `dist/transformers.min.js`                                                                                   | Apache-2.0 |
 | `onnxruntime/`    | `onnxruntime-web@1.31.0-dev.20260914-8d85527a0` | `dist/ort-wasm-simd-threaded.mjs`, `dist/ort-wasm-simd-threaded.wasm`                                     | MIT        |
 | `whisper-base/`   | [`onnx-community/whisper-base`](https://huggingface.co/onnx-community/whisper-base) at revision `27a07b4` | the 8-bit model (`onnx/*_quantized.onnx`), its tokenizer and settings | Apache-2.0, original model MIT |
-| `vt323/`          | VT323 v18 from Google Fonts                  | the Latin subset, `vt323.woff2`                                                                              | OFL-1.1    |
 
 Each folder holds the licence of its package. `tessdata/LICENSE` comes from the [tessdata_best](https://github.com/tesseract-ocr/tessdata_best) repository, because the data packages do not ship one.
 
@@ -37,4 +36,4 @@ They are about 1.1 GB together, over the 1 GB limit of a GitHub Pages site. They
 
 Bump the files together and keep the versions matched: `tesseract.js-core` must be the version `tesseract.js` depends on (`dependencies` in its `package.json`). The same goes for ONNX Runtime and `@huggingface/transformers`. Then update the version numbers here, in `README.md` and in `PACKAGES` in `sw.js`: devices only download a package again when its version there changes.
 
-The speech model is saved by its address, so a new one needs a new folder name (`SPEECH_MODEL` in `models.js`).
+The speech model is saved by its address, so a new one needs a new folder name (`SPEECH_MODEL` in `js/models.js`).

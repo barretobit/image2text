@@ -8,13 +8,12 @@ import {
   LogitsProcessorList,
   WhisperForConditionalGeneration,
   env,
-} from './vendor/transformers/transformers.min.js';
-import { SPEECH_MODEL, saveModel, useVendoredModels, useVendoredRuntime } from './models.js';
+} from '../../vendor/transformers/transformers.min.js';
+import { LANGUAGE_CODES } from '../languages.js';
+import { SPEECH_MODEL, saveModel, useVendoredModels, useVendoredRuntime } from '../models.js';
 
 useVendoredRuntime(env);
 useVendoredModels(env);
-
-const LANGUAGES = ['en', 'de', 'fr', 'it'];
 
 const SAMPLE_RATE = 16_000;
 const MAX_PART_SECONDS = 30; // Whisper hears at most this much at once.
@@ -135,7 +134,7 @@ async function transcribePart({ processor, tokenizer, model }, audio, languages)
   const tokens = answer.tolist()[0];
   const languageToken = Number(tokens[1]);
   return {
-    language: LANGUAGES.find((language) => config.lang_to_id[`<|${language}|>`] === languageToken),
+    language: LANGUAGE_CODES.find((language) => config.lang_to_id[`<|${language}|>`] === languageToken),
     text: tokenizer.decode(tokens, { skip_special_tokens: true }).trim(),
   };
 }
@@ -159,7 +158,7 @@ self.addEventListener('message', async ({ data: { audio, language } }) => {
       if (isSilent(part)) {
         continue;
       }
-      const heard = await transcribePart(loaded, part, language ? [language] : LANGUAGES);
+      const heard = await transcribePart(loaded, part, language ? [language] : LANGUAGE_CODES);
       if (heard.text) {
         texts.push(heard.text);
         heardLanguage = heard.language;

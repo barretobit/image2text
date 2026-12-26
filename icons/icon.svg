@@ -1,17 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Source of the PNG icons. Full square, and the drawing stays inside a centered circle of
-       80% of the width, because Android cuts "maskable" icons into its own shape. -->
-  <defs>
-    <radialGradient id="glow" cx="50%" cy="46%" r="62%">
-      <stop offset="0" stop-color="#163816" />
-      <stop offset="1" stop-color="#0b0c0b" />
-    </radialGradient>
-  </defs>
-  <rect width="512" height="512" fill="#0b0c0b" />
-  <rect width="512" height="512" fill="url(#glow)" />
-  <g fill="none" stroke="#33ff33" stroke-linecap="round">
-    <circle cx="224" cy="224" r="108" stroke-width="32" />
-    <path d="M306 306 L374 374" stroke-width="46" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A letter T whose top is the light of a scanner. Source of the PNG icons, see "Repository Layout" in README.md. -->
+  <rect width="64" height="64" rx="16" fill="#7fd8f5" />
+  <g fill="#0b0d10">
+    <rect x="12" y="13" width="40" height="11" rx="5.5" />
+    <rect x="26.5" y="28.5" width="11" height="22.5" rx="5.5" />
   </g>
-  <path fill="#d3dcd3" d="M168 168h112v36h-16v-10h-28v84h16v18h-56v-18h16v-84h-28v10h-16z" />
 </svg>

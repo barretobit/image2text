@@ -18,24 +18,39 @@
  */
 
 const CACHE_PREFIX = 'image2text-';
-const APP_CACHE = `${CACHE_PREFIX}app-v1`;
+const APP_CACHE = `${CACHE_PREFIX}app-v2`;
 const NETWORK_PATIENCE_MS = 4000;
+
+// GitHub Pages lets the browser reuse a file for 10 minutes. Without this, a file of the
+// version before could be kept as the new one.
+const PAST_BROWSER_CACHE = { cache: 'no-cache' };
 
 const APP_FILES = [
   './',
   'index.html',
   'style.css',
-  'app.js',
-  'dictation.js',
-  'install.js',
-  'offline.js',
-  'models.js',
-  'translate-worker.js',
-  'speech-worker.js',
   'manifest.json',
+  'js/device.js',
+  'js/dictation.js',
+  'js/image-cleanup.js',
+  'js/image-pane.js',
+  'js/install.js',
+  'js/languages.js',
+  'js/main.js',
+  'js/models.js',
+  'js/ocr.js',
+  'js/offline.js',
+  'js/page.js',
+  'js/settings.js',
+  'js/split-text.js',
+  'js/translation.js',
+  'js/workers/speech-worker.js',
+  'js/workers/translate-worker.js',
+  'icons/icon.svg',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
 ];
 
 const PACKAGES = [
@@ -52,7 +67,6 @@ const PACKAGES = [
     version: '1.31.0-dev.20260914-8d85527a0',
     files: ['ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm'],
   },
-  { folder: 'vt323', version: '18', files: ['vt323.woff2'] },
 ];
 
 const APP_URLS = new Set(APP_FILES.map(toUrl));
@@ -121,7 +135,7 @@ async function savePackages() {
     for (const file of entry.files) {
       const url = toUrl(`vendor/${entry.folder}/${file}`);
       if (!(await cache.match(url))) {
-        await cache.add(url);
+        await cache.add(new Request(url, PAST_BROWSER_CACHE));
       }
     }
   }
@@ -151,7 +165,7 @@ async function answerFromDevice(event, url, cacheName) {
   if (kept) {
     return kept;
   }
-  const response = await fetch(url);
+  const response = await fetch(url, PAST_BROWSER_CACHE);
   if (response.ok) {
     event.waitUntil(cache.put(url, response.clone()));
   }
@@ -161,7 +175,7 @@ async function answerFromDevice(event, url, cacheName) {
 async function answerFromNetwork(event, url) {
   const cache = await caches.open(APP_CACHE);
   const kept = await cache.match(url);
-  const download = fetch(url, { cache: 'no-cache' });
+  const download = fetch(url, PAST_BROWSER_CACHE);
   // Also keeps a slow answer, for the next visit.
   const keep = download.then((response) => (response.ok ? cache.put(url, response.clone()) : undefined));
   event.waitUntil(keep.catch(() => {}));

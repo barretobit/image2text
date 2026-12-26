@@ -1,2 +1,5 @@
+# The same line endings on every computer. Without this, Git on Windows warns about each file.
+* text=auto eol=lf
+
 # Third-party files stay byte-for-byte identical to their published packages.
 vendor/** -text

@@ -1,39 +1,45 @@
-@font-face {
-  font-family: "VT323";
-  font-display: swap;
-  src: url("vendor/vt323/vt323.woff2") format("woff2");
-}
-
 :root {
   color-scheme: dark;
 
-  /* Mostly neutral: green is kept for the title, step numbers, buttons and focus. */
-  --background: #0b0c0b;
-  --surface: #111311;
-  --ink: #d3dcd3;
-  --muted: #8b948b;
-  --line: #2a302a;
-  --accent: #33ff33;
-  --accent-ink: #050a06;
-  --error: #ff6666;
+  /* Neutral everywhere. The one color is the light of the scanner: it marks what the app is
+     working on, and the keyboard focus. */
+  --background: #0b0d10;
+  --surface: #14171b;
+  --control: #21252b;
+  --control-hover: #2c3138;
+  --line: rgb(255 255 255 / 0.08);
+  --ink: #f1f3f5;
+  --muted: #9ba2ab;
+  --beam: #7fd8f5;
+  --error: #ff8f8f;
 
-  --radius: 12px;
-  --gap: 1rem;
-
-  --font-display: "VT323", ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
-  --font-text: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  --gap: 0.75rem;
+  --radius: 1.75rem;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 
 [hidden] {
   display: none !important;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--beam);
+  outline-offset: 2px;
 }
 
 /* ---------- Page: one screen, no page scroll on desktop ---------- */
@@ -41,20 +47,19 @@
 body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--gap);
+  gap: 1rem;
   height: 100vh;
   height: 100dvh;
   min-height: 34rem; /* Below this the page scrolls instead of squeezing the panes. */
   margin: 0;
   /* Installed on a phone, the page also runs under the status bar and the rounded corners. */
-  padding: max(1rem, env(safe-area-inset-top)) max(1.5rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.5rem, env(safe-area-inset-left));
-  background: radial-gradient(ellipse at top, rgba(92, 255, 102, 0.03), transparent 60%), var(--background);
+  padding: max(1rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  background: var(--background);
   color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
-  text-shadow: 0 0 8px rgba(211, 220, 211, 0.14);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 .topbar,
@@ -67,30 +72,29 @@ body {
 .topbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.5rem;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
 }
 
 h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   margin: 0;
-  font-size: 2.5rem;
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  text-shadow: 0 0 12px rgba(51, 255, 51, 0.4);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .intro {
   margin: 0;
   color: var(--muted);
-  font-size: 1.5rem;
-  text-shadow: none;
+  font-size: 0.9375rem;
 }
 
 .topbar-buttons {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-left: auto;
 }
 
@@ -99,12 +103,10 @@ h1 {
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--line);
-  border-radius: 8px;
-  font-size: 1.25rem;
-  line-height: 1.2;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+  border-radius: 1.25rem;
+  background: var(--surface);
+  font-size: 0.9375rem;
 }
 
 .install-tip p {
@@ -112,95 +114,79 @@ h1 {
   margin: 0;
 }
 
-/* Three panes side by side: image, text, translation. The panes share their rows
-   (subgrid), so headers, text boxes and footers line up across all three. */
+/* Two surfaces: the image, and one sheet with the text and its translation side by side. */
 .workspace {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  column-gap: var(--gap);
+  grid-template-columns: minmax(20rem, 1fr) minmax(0, 2fr);
+  gap: var(--gap);
   min-height: 0;
 }
 
-.pane {
-  display: grid;
-  grid-row: span 3;
-  grid-template-rows: subgrid;
+.image-pane,
+.sheet {
+  min-width: 0;
   min-height: 0;
-  overflow: hidden;
-  border: 2px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
 
-.pane-head,
-.pane-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  min-height: 3.25rem;
-  padding: 0.5rem 0.75rem;
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* Room for a two-line status, so the panes do not jump when a longer one appears. */
-.pane-foot {
-  min-height: 4rem;
-}
+/* ---------- Image ---------- */
 
-.pane-head {
-  justify-content: space-between;
-  border-bottom: 2px solid var(--line);
-}
-
-.pane-foot {
-  border-top: 2px solid var(--line);
-}
-
-h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.step {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid var(--accent);
-  border-radius: 6px;
-  color: var(--accent);
-  text-shadow: 0 0 6px rgba(51, 255, 51, 0.35);
-  font-size: 1.125rem;
-  letter-spacing: 0;
-}
-
-.controls {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-
-.controls label {
-  color: var(--muted);
-}
-
-/* ---------- Image pane ---------- */
-
-.drop-zone {
+.image-pane {
   container-type: size; /* Lets the preview scale to the space left in the pane. */
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: 0;
-  padding: 0.75rem;
+  overflow: hidden;
+}
+
+/* The corners of a viewfinder. They close in on an image that is dragged over the page. */
+.image-pane::before {
+  --corner: 2.25rem;
+  --cut: linear-gradient(#000 0 0) no-repeat;
+  content: "";
+  position: absolute;
+  inset: 1.25rem;
+  border: 2px solid var(--muted);
+  border-radius: 1rem;
+  opacity: 0.45;
+  pointer-events: none;
+  mask:
+    var(--cut) 0 0 / var(--corner) var(--corner),
+    var(--cut) 100% 0 / var(--corner) var(--corner),
+    var(--cut) 0 100% / var(--corner) var(--corner),
+    var(--cut) 100% 100% / var(--corner) var(--corner);
+  transition: inset 0.3s var(--ease), border-color 0.3s, opacity 0.3s;
+}
+
+.image-pane:hover::before {
+  opacity: 0.8;
+}
+
+.image-pane.is-dragging::before {
+  inset: 2rem;
+  border-color: var(--beam);
+  opacity: 1;
+}
+
+.image-pane.is-scanning::before {
+  border-color: var(--beam);
+  opacity: 1;
+}
+
+#file-input:focus-visible ~ .hint,
+#file-input:focus-visible ~ .change-image {
+  outline: 2px solid var(--beam);
+  outline-offset: -0.5rem;
+}
+
+#file-input:focus-visible ~ .change-image {
+  outline-offset: 2px;
 }
 
 .hint {
@@ -208,40 +194,37 @@ h2 {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 1rem;
   width: 100%;
   height: 100%;
-  padding: 1rem;
-  border: 2px dashed var(--line);
-  border-radius: 8px;
+  padding: 2.5rem;
+  border-radius: var(--radius);
   color: var(--muted);
   text-align: center;
   cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.hint:hover,
-.is-dragging .hint {
-  border-color: var(--accent);
-  background-color: rgba(51, 255, 51, 0.04);
-  color: var(--ink);
 }
 
 .hint-title {
   color: var(--ink);
   font-size: 2rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.keys {
+  display: flex;
+  gap: 0.375rem;
 }
 
 kbd {
-  padding: 0.125rem 0.625rem;
-  border: 2px solid var(--line);
-  border-bottom-width: 4px;
-  border-radius: 6px;
+  min-width: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--control);
   color: var(--ink);
-  font-family: inherit;
-  font-size: 1.5rem;
+  font: inherit;
+  font-weight: 500;
 }
 
 /* Phones have no paste shortcut and nothing to drop. */
@@ -259,60 +242,80 @@ kbd {
   }
 }
 
-.has-image .hint {
+.has-image .hint,
+.image-pane:not(.has-image) .change-image {
   display: none;
 }
 
-.is-dragging.has-image {
-  outline: 2px dashed var(--accent);
-  outline-offset: -0.5rem;
+.change-image {
+  position: absolute;
+  bottom: 1.25rem;
 }
 
 .preview {
   position: relative;
-  margin: 0;
+  margin: 0 0 2.5rem; /* Room for the button below. */
   overflow: hidden;
-  border: 2px solid var(--line);
-  border-radius: 8px;
+  border-radius: 0.75rem;
 }
 
 .preview img {
   display: block;
-  max-width: calc(100cqw - 4px);
-  max-height: calc(100cqh - 4px);
-  transition: opacity 0.2s;
+  max-width: calc(100cqw - 5rem);
+  max-height: calc(100cqh - 8.5rem);
+  transition: opacity 0.3s;
 }
 
 .is-scanning .preview img {
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
+/* The light of the scanner, with its glow on the part that was just read. */
 .is-scanning .preview::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 2px;
-  background: var(--accent);
-  box-shadow: 0 0 10px 2px rgba(51, 255, 51, 0.6);
-  animation: scan 1.2s ease-in-out infinite alternate;
+  inset: 0;
+  border-bottom: 2px solid var(--beam);
+  background: linear-gradient(transparent 55%, rgb(127 216 245 / 0.35));
+  animation: scan 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 @keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
   to {
-    top: calc(100% - 2px);
+    transform: translateY(0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .is-scanning .preview::after {
-    animation: none;
-    display: none;
-  }
+/* ---------- Text and translation ---------- */
+
+.text-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
 }
 
-/* ---------- Text panes ---------- */
+.text-pane + .text-pane {
+  border-left: 1px solid var(--line);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0.5rem 1.5rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
 
 textarea {
   display: block;
@@ -320,201 +323,277 @@ textarea {
   height: 100%;
   min-height: 0;
   margin: 0;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 1.5rem 1rem;
   border: 0;
-  border-radius: 0;
-  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0, rgba(255, 255, 255, 0.012) 1px, transparent 1px, transparent 2px), var(--surface);
+  border-radius: 0.75rem;
+  background: transparent;
   color: var(--ink);
-  font-family: var(--font-text);
-  font-size: 1rem;
+  font: inherit;
+  font-size: 1.125rem;
   line-height: 1.6;
   resize: none;
-  text-shadow: 0 0 4px rgba(211, 220, 211, 0.12);
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-hover) transparent;
+}
+
+textarea:focus-visible {
+  outline-offset: -0.375rem;
 }
 
 textarea::placeholder {
   color: var(--muted);
-  opacity: 0.7;
+  opacity: 1;
 }
 
-.status,
-.note {
+.pane-foot {
+  position: relative; /* For the progress line. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 4.5rem; /* A two-line status fits, so nothing jumps when one appears. */
+  padding: 0.75rem 1rem 1rem 1.5rem;
+}
+
+.status {
   flex: 1 1 9rem; /* In a narrow pane the buttons move below the status. */
   min-width: 0;
   margin: 0;
   color: var(--muted);
-  font-size: 1.25rem;
-  line-height: 1.2;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.status-detail {
+  font-variant-numeric: tabular-nums;
+}
+
+.status.is-error,
+.offline-state.is-error {
+  color: var(--error);
+}
+
+/* The progress line. createStatus() in page.js sets --progress. */
+.status::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--beam);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
 }
 
 .pane-buttons {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.5rem;
   margin-left: auto;
-}
-
-.status.is-error {
-  color: var(--error);
 }
 
 /* ---------- Controls ---------- */
 
-select {
-  padding: 0.25rem 2rem 0.25rem 0.625rem;
-  border: 2px solid var(--line);
-  border-radius: 8px;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.25rem;
-  line-height: 1.2;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2333ff33'/%3E%3C/svg%3E"), linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
-  background-repeat: no-repeat;
-  background-position:
-    right 0.625rem center,
-    0 0;
-  background-size: 0.625rem, auto;
-  background-color: var(--background);
-  text-shadow: none;
-  cursor: pointer;
-}
-
 button,
-.button {
-  display: inline-block;
-  flex: none;
-  padding: 0.3125rem 1rem;
-  border: 2px solid var(--accent);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent), var(--accent);
-  color: var(--accent-ink);
-  font: inherit;
-  font-size: 1.125rem;
-  line-height: 1.2;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-shadow: none;
-  cursor: pointer;
-  box-shadow:
-    3px 3px 0 0 var(--line),
-    0 0 12px rgba(51, 255, 51, 0.25);
-}
-
-button.secondary,
-.button.secondary {
-  background: transparent;
+.button,
+select {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.125rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background-color: var(--control);
   color: var(--ink);
-  box-shadow: 3px 3px 0 0 var(--line);
-}
-
-button.secondary:not(:disabled):hover,
-.button.secondary:hover {
-  background: rgba(51, 255, 51, 0.08);
-}
-
-button.is-recording {
-  border-color: var(--error);
-  background: var(--error);
-  box-shadow:
-    3px 3px 0 0 var(--line),
-    0 0 12px rgba(255, 102, 102, 0.4);
-}
-
-button:disabled,
-select:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-button:not(:disabled):active,
-.button:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 0 var(--line);
-}
-
-.file-button input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5rem;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.15s var(--ease);
 }
 
-select:focus-visible,
-button:focus-visible,
-.file-button:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+button:hover,
+.button:hover,
+select:hover {
+  background-color: var(--control-hover);
 }
 
-textarea:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+button:active,
+.button:active {
+  transform: scale(0.96);
+}
+
+.primary {
+  background-color: var(--ink);
+  color: var(--background);
+}
+
+.primary:hover {
+  background-color: #fff;
+}
+
+button:disabled {
+  background-color: transparent;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+/* The red dot of a recorder. */
+#dictate-button::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--error);
+  vertical-align: 0.0625rem;
+}
+
+#dictate-button.is-recording {
+  background-color: rgb(255 143 143 / 0.18);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-recording::before {
+  animation: blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+select {
+  padding-right: 2.25rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%239ba2ab' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 2 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9375rem center;
+  background-size: 0.75rem;
+}
+
+/* Browsers that can style the open menu too. The others show their own dark one. */
+@supports (appearance: base-select) {
+  select,
+  ::picker(select) {
+    appearance: base-select;
+  }
+
+  select::picker-icon {
+    display: none; /* The arrow above stays. */
+  }
+
+  ::picker(select) {
+    margin-block: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    background: var(--control);
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.5);
+  }
+
+  option {
+    padding: 0.5rem 0.875rem;
+    border-radius: 0.875rem;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--control-hover);
+    outline: none;
+  }
+
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--beam);
+  }
 }
 
 /* ---------- Offline window ---------- */
 
 .offline-dialog {
-  width: min(34rem, calc(100vw - 2rem));
+  width: min(30rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
-  padding: 1.25rem;
-  border: 2px solid var(--line);
+  padding: 0; /* The content has it, see offline.js. */
+  border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  font-size: 1.25rem;
-  line-height: 1.2;
+  transition: opacity 0.25s, transform 0.25s var(--ease);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
 }
 
 .offline-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.7);
+  background: rgb(5 6 8 / 0.7);
+  backdrop-filter: blur(6px);
 }
 
-.offline-dialog p {
-  margin: 0.75rem 0;
+.offline-content {
+  padding: 1.5rem;
+}
+
+.offline-content h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.offline-content p {
+  margin: 0.375rem 0 1rem;
   color: var(--muted);
+  font-size: 0.9375rem;
 }
 
-.offline-dialog ul {
+.offline-content ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.offline-dialog li {
+.offline-content li {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3rem;
-  border-top: 2px solid var(--line);
+  min-height: 3.5rem;
+  border-top: 1px solid var(--line);
 }
 
-.offline-dialog li span:first-child {
+.offline-content li span:first-child {
   flex: 1;
 }
 
 .offline-state {
   color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.offline-state.is-error {
-  color: var(--error);
+.offline-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
 }
 
-.offline-dialog form {
-  text-align: right;
+.offline-foot p {
+  margin: 0;
 }
 
 /* ---------- Smaller screens ---------- */
 
 /* Laptops and small windows: the image on the left, text and translation stacked on the right. */
 @media (max-width: 75rem) {
-  .topbar {
-    align-items: center;
-  }
-
   .intro {
     order: 1; /* The buttons stay beside the title. */
     width: 100%;
@@ -525,18 +604,17 @@ textarea:focus-visible {
   }
 
   .workspace {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--gap);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   }
 
-  .pane {
-    grid-row: auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+  .sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
   }
 
-  .pane-image {
-    grid-row: span 2;
+  .text-pane + .text-pane {
+    border-top: 1px solid var(--line);
+    border-left: 0;
   }
 }
 
@@ -546,33 +624,59 @@ textarea:focus-visible {
     display: block;
     height: auto;
     min-height: 0;
-    padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
   }
 
   .topbar {
-    margin-bottom: var(--gap);
-  }
-
-  h1 {
-    font-size: 2rem;
+    margin-bottom: 1rem;
   }
 
   .workspace {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sheet {
     grid-template-rows: none;
   }
 
-  .pane-image {
-    grid-row: auto;
+  .image-pane {
     height: 22rem;
   }
 
   /* Without an image, leave more of the screen to the text. */
-  .pane-image:not(:has(.has-image)) {
-    height: 17rem;
+  .image-pane:not(.has-image) {
+    height: 15rem;
   }
 
+  /* The box grows with its text, where the browser can do that. */
   textarea {
-    height: 14rem;
+    height: auto;
+    min-height: 11rem;
+    max-height: 70dvh;
+    field-sizing: content;
+  }
+}
+
+/* Fingers need bigger targets. */
+@media (pointer: coarse) {
+  button,
+  .button,
+  select {
+    min-height: 2.75rem;
+    border-radius: 1.375rem;
+    padding-block: 0.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .is-scanning .preview::after {
+    display: none;
   }
 }

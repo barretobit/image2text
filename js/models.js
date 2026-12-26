@@ -6,7 +6,7 @@
 // file saved here.
 const MODEL_CACHE = 'transformers-cache';
 
-const VENDOR = new URL('vendor/', import.meta.url).href;
+const VENDOR = new URL('../vendor/', import.meta.url).href;
 
 const MODEL_FILES = [
   'config.json',
